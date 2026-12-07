@@ -1,0 +1,669 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE LEGEND ROLEPLAY</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#080808;color:white;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at top,#4b350d44,transparent 55%);pointer-events:none;z-index:-1}
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+#welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.logo{width:150px;height:150px;object-fit:cover;border-radius:50%;border:3px solid #c99b35;box-shadow:0 0 30px #c99b3577;margin-bottom:20px}
+.member-counter{display:flex;flex-direction:column;align-items:center;margin-bottom:25px;color:#e3b64e}
+.member-counter span{font-size:28px;font-weight:bold;text-shadow:0 0 12px #c99b35}
+.member-counter small{color:#999;font-size:10px;letter-spacing:3px;margin-top:5px}
+.welcome-small{color:#c99b35;letter-spacing:6px;margin-bottom:12px}
+.welcome-title{font-size:clamp(28px,6vw,55px);color:#e3b64e;letter-spacing:3px;margin-bottom:15px}
+.welcome-description{color:#aaa;letter-spacing:3px;font-size:13px;margin-bottom:35px}
+button{cursor:pointer;transition:.3s}
+button:disabled{opacity:.6;cursor:not-allowed}
+.main-btn{background:linear-gradient(135deg,#e4bd5a,#98701e);color:black;padding:13px 35px;margin:8px;font-weight:bold;border:none;border-radius:5px;letter-spacing:2px}
+.main-btn:hover{box-shadow:0 0 20px #c99b35;transform:translateY(-3px)}
+.form-page{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.form-container{width:min(380px,100%);padding:30px;background:#111;border:1px solid #a77d2c;border-radius:10px;box-shadow:0 0 25px #000;text-align:center}
+.form-container h2{color:#e3b64e;margin-bottom:25px}
+.form-container input{width:100%;padding:13px;margin-bottom:15px;background:#080808;border:1px solid #444;color:white;border-radius:5px;outline:none;direction:ltr;text-align:left}
+.form-container input:focus{border-color:#c99b35}
+.back-btn{background:transparent;color:#c99b35;border:none;margin-top:15px}
+.form-message{color:#e3b64e;font-size:13px;min-height:20px;margin-top:10px;line-height:1.5}
+#dashboard{padding:0}
+.top-bar{width:100%;min-height:65px;background:#101010;border-bottom:1px solid #8f6a24;display:flex;align-items:center;justify-content:space-between;padding:10px 25px}
+.top-bar h2{color:#d9ae4b;font-size:18px;letter-spacing:2px}
+.user-label{color:#aaa;font-size:12px;margin-top:5px}
+.logout-btn{background:#251b0b;color:#e3b64e;border:1px solid #9b7429;padding:9px 18px;border-radius:5px}
+.dashboard-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;width:100%;padding:15px 20px;margin:0;align-content:start}
+.section-card{min-height:85px;background:linear-gradient(145deg,#171717,#0c0c0c);border:1px solid #73551f;border-radius:7px;color:#e4bd5a;display:flex;justify-content:center;align-items:center;text-align:center;padding:12px;font-size:15px;font-weight:bold;cursor:pointer;transition:.25s}
+.section-card:hover{background:#30230d;border-color:#e4bd5a;box-shadow:0 0 15px #c99b3544;transform:translateY(-3px)}
+.modal-overlay{display:none;position:fixed;inset:0;background:#000000c9;justify-content:center;align-items:center;padding:15px;z-index:100}
+.modal-overlay.show{display:flex}
+.modal-box{width:min(500px,95%);min-height:250px;max-height:80vh;overflow-y:auto;background:linear-gradient(145deg,#171717,#090909);border:1px solid #c99b35;border-radius:10px;box-shadow:0 0 35px #c99b3544;padding:25px;animation:popup .2s ease}
+@keyframes popup{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.modal-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #72551f;padding-bottom:15px;margin-bottom:20px}
+.modal-header h2{color:#e4bd5a;font-size:20px}
+.close-btn{background:transparent;color:#e4bd5a;border:none;font-size:25px}
+.modal-content{color:#ccc;line-height:1.8;text-align:right;min-height:130px;white-space:pre-wrap;overflow-wrap:anywhere}
+.placeholder{color:#777;text-align:center;padding:35px 10px}
+.admin-editor{margin-top:20px;border-top:1px solid #72551f;padding-top:18px}
+.admin-editor textarea{width:100%;min-height:150px;resize:vertical;background:#080808;border:1px solid #73551f;border-radius:6px;padding:12px;color:white;outline:none;direction:rtl;text-align:right;font-size:14px}
+.admin-editor textarea:focus{border-color:#e4bd5a}
+.admin-editor .main-btn{width:100%;margin:12px 0 0}
+
+/* CHAT */
+
+.chat-box{display:flex;flex-direction:column;gap:12px}
+.chat-status{text-align:center;color:#999;font-size:12px;margin-bottom:5px}
+.chat-messages{height:300px;overflow-y:auto;background:#080808;border:1px solid #493717;border-radius:7px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.chat-message{background:#171717;border:1px solid #493717;border-radius:7px;padding:10px}
+.chat-message strong{color:#e4bd5a;font-size:13px}
+.chat-message p{color:#eee;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-message small{color:#777;font-size:10px}
+.chat-form{display:flex;gap:8px}
+.chat-form input{flex:1;min-width:0;background:#080808;border:1px solid #73551f;color:white;padding:12px;border-radius:6px;outline:none}
+.chat-form button{background:linear-gradient(135deg,#e4bd5a,#98701e);border:0;border-radius:6px;padding:0 18px;font-weight:bold}
+.chat-note{font-size:11px;color:#888;text-align:center;line-height:1.6}
+@media(max-width:600px){
+.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:9px}
+.section-card{min-height:75px;font-size:13px}
+.top-bar{padding:12px}
+.top-bar h2{font-size:14px}
+.chat-form button{padding:0 12px}
+}
+</style>
+</head>
+
+<body>
+
+<section id="welcome" class="page active">
+<img class="logo" src="https://cdn.discordapp.com/icons/1575874166446497924/a_bf827da224d43eb27f1485368074d8c7.webp?size=1024" alt="Server Logo">
+<div class="member-counter"><span id="memberCount">0</span><small>REGISTERED MEMBERS</small></div>
+<div class="welcome-small">WELCOME TO</div>
+<h1 class="welcome-title">THE LEGEND ROLEPLAY</h1>
+<p class="welcome-description">YOUR STORY. YOUR LEGACY. YOUR LEGEND.</p>
+<button class="main-btn" onclick="showPage('login')">LOGIN</button>
+<button class="main-btn" onclick="showPage('register')">CREATE ACCOUNT</button>
+</section>
+
+<section id="login" class="page">
+<div class="form-page">
+<form class="form-container" id="loginForm">
+<h2>LOGIN</h2>
+<input id="loginUsername" type="text" placeholder="Username" minlength="3" maxlength="20" autocomplete="username" required>
+<input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" required>
+<button class="main-btn" id="loginButton" type="submit">LOGIN</button>
+<div class="form-message" id="loginMessage"></div>
+<button class="back-btn" type="button" onclick="showPage('welcome')">BACK</button>
+</form>
+</div>
+</section>
+
+<section id="register" class="page">
+<div class="form-page">
+<form class="form-container" id="registerForm">
+<h2>CREATE ACCOUNT</h2>
+<input id="registerUsername" type="text" placeholder="Username" minlength="3" maxlength="20" autocomplete="username" required>
+<input id="registerPassword" type="password" placeholder="Password" minlength="6" autocomplete="new-password" required>
+<input id="confirmPassword" type="password" placeholder="Confirm Password" minlength="6" autocomplete="new-password" required>
+<button class="main-btn" id="registerButton" type="submit">CREATE ACCOUNT</button>
+<div class="form-message" id="registerMessage"></div>
+<button class="back-btn" type="button" onclick="showPage('welcome')">BACK</button>
+</form>
+</div>
+</section>
+
+<section id="dashboard" class="page">
+<div class="top-bar">
+<div>
+<h2>THE LEGEND ROLEPLAY</h2>
+<div class="user-label" id="welcomeUser"></div>
+</div>
+<button class="logout-btn" onclick="logout()">LOG OUT</button>
+</div>
+
+<div class="dashboard-grid">
+<div class="section-card" onclick="openSection('rules')">قوانين السيرفر</div>
+<div class="section-card" onclick="openSection('updates')">تحديثات السيرفر</div>
+<div class="section-card" onclick="openSection('events')">فعاليات السيرفر</div>
+<div class="section-card" onclick="openSection('giveaways')">سحوبات السيرفر</div>
+<div class="section-card" onclick="openSection('news')">أخبار السيرفر</div>
+<div class="section-card" onclick="openSection('map')">كود الماب</div>
+<div class="section-card" onclick="openSection('gangs')">أخبار العصابات</div>
+<div class="section-card" onclick="openSection('police')">أخبار الشرطة</div>
+<div class="section-card" onclick="openSection('justice')">أخبار العدل</div>
+<div class="section-card" onclick="openChat()">💬 الشات العام</div>
+</div>
+</section>
+
+<div class="modal-overlay" id="sectionModal" onclick="closeOutside(event)">
+<div class="modal-box">
+<div class="modal-header">
+<h2 id="modalTitle">عنوان القسم</h2>
+<button class="close-btn" onclick="closeSection()">×</button>
+</div>
+<div class="modal-content" id="modalContent"></div>
+<div id="adminEditor" class="admin-editor" hidden>
+<textarea id="sectionEditor" placeholder="اكتب محتوى القسم هنا..."></textarea>
+<button class="main-btn" id="saveSectionButton">SAVE CHANGES</button>
+<div id="saveMessage" class="form-message"></div>
+</div>
+</div>
+</div>
+
+<div class="modal-overlay" id="chatModal" onclick="closeChatOutside(event)">
+<div class="modal-box">
+<div class="modal-header">
+<h2>💬 الشات العام</h2>
+<button class="close-btn" onclick="closeChat()">×</button>
+</div>
+<div class="chat-box">
+<div class="chat-status" id="chatStatus">جاري الاتصال...</div>
+<div class="chat-messages" id="chatMessages"></div>
+<form class="chat-form" id="chatForm">
+<input id="chatInput" maxlength="500" placeholder="اكتب رسالتك هنا..." autocomplete="off" required>
+<button id="chatSendButton" type="submit">إرسال</button>
+</form>
+<div class="chat-note">لا تشارك معلوماتك الشخصية في الشات. الرسائل تبقى محفوظة إلى أن يتم حذفها.</div>
+</div>
+</div>
+</div>
+
+<script type="module">
+
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {getDatabase,ref,push,set,onValue,query,limitToLast} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyDewfPdkyYry6mNibtudlyQkFOQ3C4N2M0",
+authDomain:"the-legend-roleplay.firebaseapp.com",
+databaseURL:"https://the-legend-roleplay-default-rtdb.firebaseio.com",
+projectId:"the-legend-roleplay",
+storageBucket:"the-legend-roleplay.firebasestorage.app",
+messagingSenderId:"1041444143247",
+appId:"1:1041444143247:web:c821914fcd46dc4bea30fa",
+measurementId:"G-FYM7K8KRSJ"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const database=getDatabase(app);
+
+const ADMIN_UID="hAW6hwZP5agT0Tv6C8jy4qPzkDL2";
+
+function updateMemberCount(){
+document.getElementById("memberCount").textContent=localStorage.getItem("legendMemberCount")||0;
+}
+
+function increaseMemberCount(){
+let count=Number(localStorage.getItem("legendMemberCount")||0)+1;
+localStorage.setItem("legendMemberCount",count);
+updateMemberCount();
+}
+
+updateMemberCount();
+
+function usernameToEmail(username){
+return username.trim().toLowerCase()+"@users.thelegendrp.com";
+}
+
+function validUsername(username){
+return /^[a-zA-Z0-9_.-]{3,20}$/.test(username);
+}
+
+window.showPage=function(pageId){
+document.querySelectorAll(".page").forEach(page=>page.classList.remove("active"));
+document.getElementById(pageId).classList.add("active");
+};
+
+function enterDashboard(username){
+document.getElementById("welcomeUser").textContent="Welcome, "+username;
+window.showPage("dashboard");
+}
+
+function isAdmin(){
+return !!auth.currentUser&&auth.currentUser.uid===ADMIN_UID;
+}
+
+/* AUTH */
+
+onAuthStateChanged(auth,user=>{
+if(user){
+enterDashboard(user.displayName||user.email.split("@")[0]);
+startSectionsListener();
+}else{
+window.showPage("welcome");
+stopChatListener();
+stopSectionsListener();
+}
+});
+
+document.getElementById("registerForm").addEventListener("submit",async e=>{
+e.preventDefault();
+
+const username=document.getElementById("registerUsername").value.trim();
+const password=document.getElementById("registerPassword").value;
+const confirm=document.getElementById("confirmPassword").value;
+const message=document.getElementById("registerMessage");
+const button=document.getElementById("registerButton");
+
+message.textContent="";
+
+if(!validUsername(username)){
+message.textContent="استخدم 3 إلى 20 حرفاً أو رقماً بالإنجليزية.";
+return;
+}
+
+if(password.length<6){
+message.textContent="كلمة المرور يجب أن تكون 6 أحرف على الأقل.";
+return;
+}
+
+if(password!==confirm){
+message.textContent="كلمتا المرور غير متطابقتين!";
+return;
+}
+
+button.disabled=true;
+button.textContent="CREATING...";
+
+try{
+const credential=await createUserWithEmailAndPassword(auth,usernameToEmail(username),password);
+await updateProfile(credential.user,{displayName:username});
+increaseMemberCount();
+message.textContent="تم إنشاء الحساب بنجاح!";
+e.target.reset();
+enterDashboard(username);
+}catch(error){
+console.error(error);
+message.textContent=error.code==="auth/email-already-in-use"?"اسم المستخدم مستخدم مسبقاً!":"حدث خطأ: "+error.code;
+}finally{
+button.disabled=false;
+button.textContent="CREATE ACCOUNT";
+}
+});
+
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+e.preventDefault();
+
+const username=document.getElementById("loginUsername").value.trim();
+const password=document.getElementById("loginPassword").value;
+const message=document.getElementById("loginMessage");
+const button=document.getElementById("loginButton");
+
+message.textContent="";
+
+if(!validUsername(username)){
+message.textContent="اسم المستخدم غير صحيح.";
+return;
+}
+
+button.disabled=true;
+button.textContent="LOGGING IN...";
+
+try{
+const credential=await signInWithEmailAndPassword(auth,usernameToEmail(username),password);
+e.target.reset();
+enterDashboard(credential.user.displayName||username);
+}catch(error){
+console.error(error);
+message.textContent=error.code==="auth/invalid-credential"?"اسم المستخدم أو كلمة المرور غير صحيحة!":"تعذر تسجيل الدخول: "+error.code;
+}finally{
+button.disabled=false;
+button.textContent="LOGIN";
+}
+});
+
+window.logout=async function(){
+try{
+stopChatListener();
+stopSectionsListener();
+await signOut(auth);
+window.showPage("welcome");
+}catch(error){
+console.error(error);
+alert("تعذر تسجيل الخروج.");
+}
+};
+
+/* SECTIONS */
+
+const sections={
+rules:{title:"قوانين السيرفر",content:"سيتم إضافة قوانين السيرفر هنا."},
+updates:{title:"تحديثات السيرفر",content:"سيتم نشر آخر تحديثات السيرفر هنا."},
+events:{title:"فعاليات السيرفر",content:"سيتم الإعلان عن الفعاليات القادمة هنا."},
+giveaways:{title:"سحوبات السيرفر",content:"سيتم نشر السحوبات والجوائز هنا."},
+news:{title:"أخبار السيرفر",content:"سيتم نشر أخبار السيرفر الرسمية هنا."},
+map:{title:"كود الماب",content:"سيتم وضع كود الماب هنا."},
+gangs:{title:"أخبار العصابات",content:"سيتم نشر أخبار العصابات هنا."},
+police:{title:"أخبار الشرطة",content:"سيتم نشر أخبار الشرطة هنا."},
+justice:{title:"أخبار العدل",content:"سيتم نشر أخبار العدل هنا."}
+};
+
+let currentSection=null;
+let sectionsUnsubscribe=null;
+let legacySections={};
+let migratingSections=new Set();
+
+try{
+legacySections=JSON.parse(localStorage.getItem("legendSections")||"{}");
+}catch(error){
+console.error("LEGACY DATA ERROR",error);
+legacySections={};
+}
+
+function stopSectionsListener(){
+if(sectionsUnsubscribe){
+sectionsUnsubscribe();
+sectionsUnsubscribe=null;
+}
+}
+
+function startSectionsListener(){
+stopSectionsListener();
+
+sectionsUnsubscribe=onValue(ref(database,"sections"),async snapshot=>{
+
+/* تحميل المحتوى المحفوظ في Firebase */
+
+Object.keys(sections).forEach(id=>{
+if(snapshot.child(id).exists()){
+const data=snapshot.child(id).val();
+
+if(data&&typeof data.content==="string"){
+sections[id].content=data.content;
+}
+}
+});
+
+/* نقل المحتوى القديم من جهاز المدير إذا لم يكن موجوداً في Firebase */
+
+if(isAdmin()){
+
+for(const id of Object.keys(sections)){
+
+if(
+!snapshot.child(id).exists()&&
+typeof legacySections[id]==="string"&&
+!migratingSections.has(id)
+){
+
+migratingSections.add(id);
+
+try{
+
+await set(ref(database,"sections/"+id),{
+content:legacySections[id],
+updatedAt:Date.now(),
+updatedBy:auth.currentUser.uid
+});
+
+sections[id].content=legacySections[id];
+
+}catch(error){
+
+console.error("SECTION MIGRATION ERROR",error);
+migratingSections.delete(id);
+
+}
+
+}
+
+}
+
+}
+
+/* تحديث القسم المفتوح مباشرة عند وصول بيانات جديدة */
+
+if(currentSection){
+
+const modal=document.getElementById("sectionModal");
+
+if(modal.classList.contains("show")){
+
+document.getElementById("modalContent").textContent=
+sections[currentSection].content;
+
+if(
+isAdmin()&&
+document.activeElement!==document.getElementById("sectionEditor")
+){
+
+document.getElementById("sectionEditor").value=
+sections[currentSection].content;
+
+}
+
+}
+
+}
+
+},error=>{
+
+console.error("SECTIONS READ ERROR",error);
+alert("تعذر تحميل الأقسام من Firebase: "+error.message);
+
+});
+}
+
+window.openSection=function(sectionId){
+
+const section=sections[sectionId];
+if(!section)return;
+
+currentSection=sectionId;
+
+document.getElementById("modalTitle").textContent=section.title;
+document.getElementById("modalContent").textContent=section.content;
+
+document.getElementById("adminEditor").hidden=!isAdmin();
+
+if(isAdmin()){
+document.getElementById("sectionEditor").value=section.content;
+document.getElementById("saveMessage").textContent="";
+}
+
+document.getElementById("sectionModal").classList.add("show");
+
+};
+
+document.getElementById("saveSectionButton").addEventListener("click",async()=>{
+
+if(!isAdmin()||!currentSection)return;
+
+const content=document.getElementById("sectionEditor").value;
+const button=document.getElementById("saveSectionButton");
+const message=document.getElementById("saveMessage");
+
+button.disabled=true;
+button.textContent="SAVING...";
+message.textContent="جاري حفظ التعديلات...";
+
+try{
+
+await set(ref(database,"sections/"+currentSection),{
+content:content,
+updatedAt:Date.now(),
+updatedBy:auth.currentUser.uid
+});
+
+sections[currentSection].content=content;
+
+document.getElementById("modalContent").textContent=content;
+message.textContent="تم نشر التعديلات لجميع الأعضاء بنجاح!";
+
+}catch(error){
+
+console.error("SECTION SAVE ERROR",error);
+message.textContent="فشل الحفظ: "+error.message;
+
+}finally{
+
+button.disabled=false;
+button.textContent="SAVE CHANGES";
+
+}
+
+});
+
+window.closeSection=()=>{
+document.getElementById("sectionModal").classList.remove("show");
+};
+
+window.closeOutside=e=>{
+if(e.target.id==="sectionModal")window.closeSection();
+};
+
+/* CHAT */
+
+let chatUnsubscribe=null;
+let chatOpening=false;
+
+function stopChatListener(){
+if(chatUnsubscribe){
+chatUnsubscribe();
+chatUnsubscribe=null;
+}
+chatOpening=false;
+}
+
+window.openChat=function(){
+
+if(!auth.currentUser){
+alert("يجب تسجيل الدخول أولاً.");
+return;
+}
+
+document.getElementById("chatModal").classList.add("show");
+
+if(chatOpening)return;
+
+chatOpening=true;
+
+document.getElementById("chatStatus").textContent="جاري تحميل الرسائل...";
+
+const messagesQuery=query(ref(database,"messages"),limitToLast(100));
+
+chatUnsubscribe=onValue(messagesQuery,snapshot=>{
+
+const container=document.getElementById("chatMessages");
+container.replaceChildren();
+
+if(!snapshot.exists()){
+
+const placeholder=document.createElement("div");
+placeholder.className="placeholder";
+placeholder.textContent="لا توجد رسائل بعد. كن أول من يرسل رسالة!";
+container.appendChild(placeholder);
+
+}else{
+
+snapshot.forEach(child=>{
+
+const data=child.val();
+if(!data||typeof data.text!=="string")return;
+
+const item=document.createElement("div");
+item.className="chat-message";
+
+const name=document.createElement("strong");
+name.textContent=data.username||"عضو";
+
+const time=document.createElement("small");
+time.textContent=" • "+(Number.isFinite(data.createdAt)?new Date(data.createdAt).toLocaleString("ar-JO"):"");
+
+const text=document.createElement("p");
+text.textContent=data.text;
+
+item.append(name,time,text);
+container.appendChild(item);
+
+});
+
+container.scrollTop=container.scrollHeight;
+
+}
+
+document.getElementById("chatStatus").textContent="متصل • آخر 100 رسالة";
+
+},error=>{
+
+console.error("CHAT READ ERROR",error);
+document.getElementById("chatStatus").textContent="تعذر تحميل الرسائل: "+error.message;
+
+});
+
+};
+
+document.getElementById("chatForm").addEventListener("submit",async e=>{
+
+e.preventDefault();
+
+const user=auth.currentUser;
+
+if(!user){
+alert("يجب تسجيل الدخول.");
+return;
+}
+
+const input=document.getElementById("chatInput");
+const text=input.value.trim();
+
+if(!text)return;
+
+if(text.length>500){
+alert("الرسالة طويلة جداً.");
+return;
+}
+
+const button=document.getElementById("chatSendButton");
+button.disabled=true;
+
+try{
+
+const messageRef=push(ref(database,"messages"));
+
+await set(messageRef,{
+uid:user.uid,
+username:user.displayName||user.email.split("@")[0],
+text:text,
+createdAt:Date.now()
+});
+
+input.value="";
+
+}catch(error){
+
+console.error("CHAT SEND ERROR",error);
+alert("تعذر إرسال الرسالة. تحقق من قواعد Firebase.");
+
+}finally{
+
+button.disabled=false;
+
+}
+
+});
+
+window.closeChat=function(){
+document.getElementById("chatModal").classList.remove("show");
+stopChatListener();
+};
+
+window.closeChatOutside=function(e){
+if(e.target.id==="chatModal")window.closeChat();
+};
+
+document.addEventListener("keydown",e=>{
+if(e.key==="Escape"){
+window.closeSection();
+window.closeChat();
+}
+});
+
+</script>
+</body>
+</html>
